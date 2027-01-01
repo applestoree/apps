@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/applestoree/apps/blob/main/App.schema.json",
+  "title": "AppleStore Apps Blueprint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "metadata",
+    "application",
+    "decisions",
+    "features",
+    "screens",
+    "navigation",
+    "design",
+    "backend",
+    "data",
+    "workflows",
+    "security",
+    "integrations",
+    "validation"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "version",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "const": "applestore-apps"
+        },
+        "name": {
+          "const": "AppleStore Apps"
+        },
+        "version": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "application": {
+      "type": "object",
+      "required": [
+        "type",
+        "architecture",
+        "platforms",
+        "scope"
+      ],
+      "properties": {
+        "type": {
+          "const": "ecommerce"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "web",
+              "mobile"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "decisions": {
+      "type": "object",
+      "required": [
+        "backend",
+        "customer_access",
+        "customer_auth",
+        "blueprint_structure",
+        "product_catalog",
+        "payment",
+        "fulfillment",
+        "user_storage",
+        "order_route_identifier"
+      ],
+      "properties": {
+        "backend": {
+          "const": "supabase"
+        },
+        "customer_access": {
+          "const": "guest_only"
+        },
+        "customer_auth": {
+          "const": false
+        },
+        "blueprint_structure": {
+          "const": "single"
+        },
+        "product_catalog": {
+          "const": "standard"
+        },
+        "payment": {
+          "const": "manual"
+        },
+        "fulfillment": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "pickup",
+              "delivery"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "user_storage": {
+          "const": "local_storage"
+        },
+        "order_route_identifier": {
+          "const": "orders_id"
+        }
+      },
+      "additionalProperties": true
+    },
+    "features": {
+      "type": "object",
+      "required": [
+        "catalog",
+        "cart",
+        "user_management",
+        "checkout",
+        "payment",
+        "fulfillment",
+        "orders",
+        "profile"
+      ],
+      "properties": {
+        "catalog": {
+          "type": "object"
+        },
+        "cart": {
+          "type": "object"
+        },
+        "user_management": {
+          "type": "object",
+          "required": [
+            "type",
+            "authentication",
+            "storage",
+            "persistent",
+            "profile",
+            "order_history"
+          ],
+          "properties": {
+            "type": {
+              "const": "guest"
+            },
+            "authentication": {
+              "const": false
+            },
+            "storage": {
+              "const": "local_storage"
+            },
+            "persistent": {
+              "const": true
+            },
+            "profile": {
+              "type": "object"
+            },
+            "order_history": {
+              "type": "object"
+            }
+          }
+        },
+        "checkout": {
+          "type": "object"
+        },
+        "payment": {
+          "type": "object"
+        },
+        "fulfillment": {
+          "type": "object"
+        },
+        "orders": {
+          "type": "object"
+        },
+        "profile": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "navigation": {
+      "type": "object",
+      "required": [
+        "type",
+        "routes"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "screen",
+              "access"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "screen": {
+                "type": "string"
+              },
+              "access": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "design": {
+      "type": "object",
+      "required": [
+        "theme",
+        "responsive",
+        "design_system"
+      ],
+      "properties": {
+        "theme": {
+          "type": "string"
+        },
+        "responsive": {
+          "type": "boolean"
+        },
+        "design_system": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "backend": {
+      "type": "object",
+      "required": [
+        "provider",
+        "database",
+        "customer_auth",
+        "api",
+        "storage"
+      ],
+      "properties": {
+        "provider": {
+          "const": "supabase"
+        },
+        "database": {
+          "const": "postgresql"
+        },
+        "customer_auth": {
+          "const": false
+        },
+        "api": {
+          "type": "object"
+        },
+        "storage": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "entities",
+        "pricing",
+        "currency",
+        "cart"
+      ],
+      "properties": {
+        "entities": {
+          "type": "object"
+        },
+        "pricing": {
+          "type": "object"
+        },
+        "currency": {
+          "type": "object",
+          "required": [
+            "code",
+            "symbol",
+            "minor_unit",
+            "decimal_places",
+            "rounding_mode",
+            "storage"
+          ],
+          "properties": {
+            "code": {
+              "const": "MYR"
+            },
+            "symbol": {
+              "const": "RM"
+            },
+            "minor_unit": {
+              "const": "sen"
+            },
+            "decimal_places": {
+              "const": 2
+            },
+            "rounding_mode": {
+              "const": "half_up"
+            },
+            "storage": {
+              "const": "integer_minor_units"
+            }
+          }
+        },
+        "cart": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "workflows": {
+      "type": "object"
+    },
+    "security": {
+      "type": "object",
+      "required": [
+        "customer_auth",
+        "rls_required",
+        "public_client",
+        "privileged_keys",
+        "local_storage",
+        "order_access",
+        "payment_proof",
+        "server_price_validation"
+      ],
+      "properties": {
+        "customer_auth": {
+          "const": false
+        },
+        "rls_required": {
+          "const": true
+        },
+        "local_storage": {
+          "type": "object",
+          "required": [
+            "trusted_for_authorization"
+          ],
+          "properties": {
+            "trusted_for_authorization": {
+              "const": false
+            }
+          }
+        },
+        "order_access": {
+          "type": "object",
+          "required": [
+            "route_identifier",
+            "separate_guest_token",
+            "server_authorization_required",
+            "rate_limit_required",
+            "privacy_limited_response"
+          ],
+          "properties": {
+            "route_identifier": {
+              "const": "orders_id"
+            },
+            "separate_guest_token": {
+              "const": false
+            },
+            "server_authorization_required": {
+              "const": true
+            },
+            "rate_limit_required": {
+              "const": true
+            },
+            "privacy_limited_response": {
+              "const": true
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "integrations": {
+      "type": "array"
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "json_schema",
+        "required"
+      ],
+      "properties": {
+        "json_schema": {
+          "const": "draft_2020_12"
+        },
+        "required": {
+          "const": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
