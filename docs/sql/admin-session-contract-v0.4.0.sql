@@ -27,32 +27,16 @@ revoke all on public.as_admin_login_attempts from public, anon, authenticated;
 grant select, insert, update, delete on public.as_admin_sessions to service_role;
 grant select, insert, update, delete on public.as_admin_login_attempts to service_role;
 
--- Invoker functions are callable only by service_role. Their upserts are atomic,
--- so concurrent requests cannot bypass the counter with read-then-write races.
+-- Each login attempt is atomically reserved before PIN comparison. Concurrent
+-- requests for one source key serialize on the primary-key conflict row.
+-- Five attempts in a 15-minute window trigger a 15-minute lockout.
 create or replace function public.as_admin_check_login_rate_limit(p_source_hash text)
 returns jsonb language plpgsql security invoker set search_path = '' as $$
 declare v_row public.as_admin_login_attempts%rowtype;
 begin
   if p_source_hash !~ '^[0-9a-f]{64}$' then return jsonb_build_object('allowed', false); end if;
-  insert into public.as_admin_login_attempts(source_hash)
-  values (p_source_hash)
-  on conflict (source_hash) do update
-    set updated_at = now()
-  returning * into v_row;
-  return jsonb_build_object(
-    'allowed', (v_row.locked_until is null or v_row.locked_until <= now()),
-    'retry_after_seconds', case when v_row.locked_until > now()
-      then ceil(extract(epoch from (v_row.locked_until - now())))::integer else 0 end
-  );
-end;
-$$;
-
-create or replace function public.as_admin_record_login_failure(p_source_hash text)
-returns void language plpgsql security invoker set search_path = '' as $$
-begin
-  if p_source_hash !~ '^[0-9a-f]{64}$' then return; end if;
-  insert into public.as_admin_login_attempts(source_hash, failed_attempts, window_started_at, locked_until)
-  values (p_source_hash, 1, now(), null)
+  insert into public.as_admin_login_attempts(source_hash, failed_attempts, window_started_at)
+  values (p_source_hash, 1, now())
   on conflict (source_hash) do update set
     failed_attempts = case
       when public.as_admin_login_attempts.window_started_at < now() - interval '15 minutes' then 1
@@ -63,8 +47,15 @@ begin
     locked_until = case
       when (case when public.as_admin_login_attempts.window_started_at < now() - interval '15 minutes'
         then 1 else public.as_admin_login_attempts.failed_attempts + 1 end) >= 5
-      then now() + interval '15 minutes' else public.as_admin_login_attempts.locked_until end,
-    updated_at = now();
+      then now() + interval '15 minutes' else null end,
+    updated_at = now()
+  returning * into v_row;
+
+  return jsonb_build_object(
+    'allowed', (v_row.locked_until is null or v_row.locked_until <= now()),
+    'retry_after_seconds', case when v_row.locked_until > now()
+      then ceil(extract(epoch from (v_row.locked_until - now())))::integer else 0 end
+  );
 end;
 $$;
 
@@ -74,8 +65,6 @@ returns void language sql security invoker set search_path = '' as $$
 $$;
 
 revoke all on function public.as_admin_check_login_rate_limit(text) from public, anon, authenticated;
-revoke all on function public.as_admin_record_login_failure(text) from public, anon, authenticated;
 revoke all on function public.as_admin_clear_login_failures(text) from public, anon, authenticated;
 grant execute on function public.as_admin_check_login_rate_limit(text) to service_role;
-grant execute on function public.as_admin_record_login_failure(text) to service_role;
 grant execute on function public.as_admin_clear_login_failures(text) to service_role;
