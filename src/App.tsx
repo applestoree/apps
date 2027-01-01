@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, NavLink, Route, Routes, useParams } from "react-router-dom";
 import { Home, ShoppingBag, ShoppingCart, ClipboardList, Search, ArrowRight, Minus, Plus, PackageOpen } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
@@ -19,7 +19,7 @@ function useCart() {
   }, setQuantity: (id: string, q: number) => update(q < 1 ? items.filter(x => x.product_id !== id) : items.map(x => x.product_id === id ? { ...x, quantity: q } : x)), clear: () => update([]) };
 }
 
-function Shell({ children, count }: { children: React.ReactNode; count: number }) {
+function Shell({ children, count }: { children: ReactNode; count: number }) {
   return <div className="app-shell">
     <header className="topbar"><Link className="brand" to="/">AppleStore <span>Apps</span></Link><Link className="cart-link" to="/cart" aria-label="Cart"><ShoppingCart size={19}/><b>{count}</b></Link></header>
     <main className="main-content">{children}</main>
