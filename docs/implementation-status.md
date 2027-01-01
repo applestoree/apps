@@ -13,8 +13,8 @@
 
 ## Validation
 
-- GitHub Actions Frontend CI run `53166641506` passed: install, typecheck, and Vite build.
-- This Supabase audit branch has its own workflow run pending; do not infer its result from the earlier branch's CI.
+- Frontend foundation CI run `53166641506` passed: install, typecheck, and Vite build.
+- Supabase audit branch CI run `53167773482` passed: install, typecheck, and Vite build.
 
 ## Supabase audit outcome
 
