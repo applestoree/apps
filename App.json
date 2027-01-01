@@ -1,0 +1,467 @@
+{
+  "metadata": {
+    "id": "applestore-apps",
+    "name": "AppleStore Apps",
+    "version": "0.4.0",
+    "status": "implementation-blueprint"
+  },
+  "application": {
+    "type": "ecommerce",
+    "architecture": "modular",
+    "platforms": [
+      "web",
+      "mobile"
+    ],
+    "scope": "basic"
+  },
+  "decisions": {
+    "backend": "supabase",
+    "customer_access": "guest_only",
+    "customer_auth": false,
+    "blueprint_structure": "single",
+    "product_catalog": "standard",
+    "payment": "manual",
+    "fulfillment": [
+      "pickup",
+      "delivery"
+    ],
+    "order_lifecycle": [
+      "pending",
+      "confirmed",
+      "processing",
+      "shipped",
+      "completed",
+      "cancelled"
+    ],
+    "user_storage": "local_storage",
+    "order_route_identifier": "orders_id"
+  },
+  "features": {
+    "catalog": {
+      "enabled": true,
+      "level": "standard",
+      "inventory_tracking": false,
+      "variant_support": true,
+      "category_support": true
+    },
+    "cart": {
+      "enabled": true,
+      "persistence": "local_storage"
+    },
+    "user_management": {
+      "type": "guest",
+      "authentication": false,
+      "storage": "local_storage",
+      "persistent": true,
+      "profile": {
+        "guest_user_id": "generated_uuid",
+        "full_name": "required_at_checkout",
+        "phone": "required_at_checkout",
+        "email": "optional"
+      },
+      "order_history": {
+        "enabled": true,
+        "storage": "local_storage",
+        "identifier": "orders_id"
+      }
+    },
+    "checkout": {
+      "enabled": true,
+      "access": "guest",
+      "contact_fields": {
+        "full_name": "required",
+        "phone": "required",
+        "email": "optional"
+      }
+    },
+    "payment": {
+      "enabled": true,
+      "type": "manual",
+      "methods": [
+        "cash",
+        "bank_transfer",
+        "duitnow_qr"
+      ],
+      "verification": "manual",
+      "proof": {
+        "cash": "not_required",
+        "bank_transfer": "conditional",
+        "duitnow_qr": "conditional",
+        "storage": "private",
+        "max_files_per_submission": 1,
+        "max_file_size_mb": 10,
+        "allowed_mime_types": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "application/pdf"
+        ]
+      },
+      "statuses": [
+        "pending",
+        "awaiting_verification",
+        "paid",
+        "rejected",
+        "refunded"
+      ],
+      "refund": {
+        "type": "manual",
+        "automatic_refund": false,
+        "partial_refund": true,
+        "verification": "admin",
+        "methods": [
+          "bank_transfer",
+          "cash"
+        ]
+      }
+    },
+    "fulfillment": {
+      "methods": [
+        "pickup",
+        "delivery"
+      ],
+      "pickup": {
+        "location": {
+          "name": "Apple The Exchange TRX",
+          "address": "L1.40, The Exchange TRX, Persiaran TRX, Tun Razak Exchange, Kuala Lumpur, Malaysia"
+        }
+      },
+      "delivery": {
+        "address_required": true,
+        "fee_calculation": "manual",
+        "fee_source": "admin_input",
+        "fee_required_before_confirmation": true,
+        "currency": "MYR",
+        "courier": {
+          "integration": "none",
+          "management": "manual",
+          "provider": null,
+          "tracking_number": "optional",
+          "tracking_url": "optional"
+        }
+      }
+    },
+    "orders": {
+      "enabled": true,
+      "guest_access": "orders_id",
+      "route_parameter": "orders_id",
+      "routes": {
+        "history": "/orders",
+        "tracking": "/orders/:orders_id",
+        "payment": "/orders/:orders_id/payment",
+        "confirmation": "/orders/:orders_id/confirmation"
+      },
+      "local_history_storage": "local_storage",
+      "cancellation": {
+        "pending": "allowed",
+        "confirmed": "admin_approval",
+        "processing": "manual_review",
+        "shipped": "not_allowed",
+        "completed": "not_allowed",
+        "cancelled": "terminal"
+      }
+    },
+    "profile": {
+      "enabled": false
+    }
+  },
+  "screens": [
+    "home",
+    "shop",
+    "product_detail",
+    "cart",
+    "checkout",
+    "payment_instructions",
+    "payment_submission",
+    "payment_status",
+    "order_confirmation",
+    "order_tracking",
+    "order_history",
+    "fulfillment_details"
+  ],
+  "navigation": {
+    "type": "adaptive",
+    "routes": [
+      {
+        "path": "/",
+        "screen": "home",
+        "access": "public"
+      },
+      {
+        "path": "/shop",
+        "screen": "shop",
+        "access": "public"
+      },
+      {
+        "path": "/product/:slug",
+        "screen": "product_detail",
+        "access": "public"
+      },
+      {
+        "path": "/cart",
+        "screen": "cart",
+        "access": "guest_local_storage"
+      },
+      {
+        "path": "/checkout",
+        "screen": "checkout",
+        "access": "guest_local_storage"
+      },
+      {
+        "path": "/checkout/payment",
+        "screen": "payment_instructions",
+        "access": "guest_local_storage"
+      },
+      {
+        "path": "/checkout/payment/submit",
+        "screen": "payment_submission",
+        "access": "guest_local_storage"
+      },
+      {
+        "path": "/orders",
+        "screen": "order_history",
+        "access": "guest_local_storage"
+      },
+      {
+        "path": "/orders/:orders_id",
+        "screen": "order_tracking",
+        "access": "orders_id"
+      },
+      {
+        "path": "/orders/:orders_id/payment",
+        "screen": "payment_status",
+        "access": "orders_id"
+      },
+      {
+        "path": "/orders/:orders_id/confirmation",
+        "screen": "order_confirmation",
+        "access": "orders_id"
+      }
+    ]
+  },
+  "design": {
+    "theme": "system",
+    "responsive": true,
+    "design_system": {
+      "name": "Apple E-commerce Design System",
+      "version": "1.0",
+      "status": "baseline",
+      "platforms": [
+        "web",
+        "ios",
+        "android"
+      ],
+      "layout": {
+        "strategy": "mobile_first",
+        "max_mobile_width": "500px"
+      },
+      "theme": {
+        "mode": "light_dark_system",
+        "default": "light"
+      },
+      "tokens": {
+        "architecture": "three_tier",
+        "spacing": "4pt",
+        "typography": "platform_native_modular",
+        "accent": "blue",
+        "border": "minimal",
+        "shadow": "four_level_adaptive"
+      },
+      "components": {
+        "architecture": "atomic_composable_semantic",
+        "icons": "lucide_outline",
+        "navigation": "adaptive_bottom_navigation",
+        "motion": "minimal_balanced"
+      },
+      "accessibility": {
+        "standard": "WCAG_2.2_AA",
+        "touch_targets": "comfortable"
+      }
+    }
+  },
+  "backend": {
+    "provider": "supabase",
+    "database": "postgresql",
+    "customer_auth": false,
+    "api": {
+      "catalog": "public_read",
+      "checkout": "server_side",
+      "payment": "protected_server_operation",
+      "orders": "orders_id_lookup_with_privacy_limited_response"
+    },
+    "storage": {
+      "provider": "supabase_storage",
+      "payment_proof": "private"
+    }
+  },
+  "data": {
+    "entities": {
+      "categories": [
+        "id",
+        "name",
+        "slug"
+      ],
+      "products": [
+        "id",
+        "name",
+        "slug",
+        "description",
+        "sku",
+        "category_id",
+        "price_minor",
+        "images",
+        "status"
+      ],
+      "product_variants": [
+        "id",
+        "product_id",
+        "sku",
+        "attributes",
+        "price_minor"
+      ],
+      "orders": [
+        "orders_id",
+        "guest_user_id",
+        "guest_name",
+        "guest_phone",
+        "guest_email",
+        "fulfillment_method",
+        "shipping_address",
+        "subtotal_minor",
+        "shipping_fee_minor",
+        "total_minor",
+        "currency",
+        "order_status",
+        "payment_status"
+      ],
+      "order_items": [
+        "id",
+        "orders_id",
+        "product_id",
+        "variant_id",
+        "product_name",
+        "sku",
+        "quantity",
+        "unit_price_minor",
+        "subtotal_minor"
+      ],
+      "payments": [
+        "id",
+        "orders_id",
+        "method",
+        "amount_minor",
+        "status",
+        "reference",
+        "proof_path"
+      ],
+      "refunds": [
+        "id",
+        "payment_id",
+        "amount_minor",
+        "method",
+        "reference",
+        "status",
+        "processed_at",
+        "processed_by"
+      ]
+    },
+    "pricing": {
+      "variant_price": "override_or_product_default",
+      "order_item_price": "snapshot",
+      "server_calculation": true
+    },
+    "currency": {
+      "code": "MYR",
+      "symbol": "RM",
+      "minor_unit": "sen",
+      "decimal_places": 2,
+      "rounding_mode": "half_up",
+      "storage": "integer_minor_units",
+      "display_locale": "en-MY"
+    },
+    "cart": {
+      "storage": "local_storage"
+    }
+  },
+  "workflows": {
+    "shopping": [
+      "browse_products",
+      "view_product",
+      "select_variant",
+      "manage_cart"
+    ],
+    "checkout": [
+      "load_or_create_guest_user",
+      "collect_guest_contact",
+      "select_fulfillment",
+      "collect_delivery_address",
+      "admin_set_delivery_fee",
+      "calculate_order_total_server_side",
+      "create_order",
+      "save_orders_id_to_local_storage",
+      "display_payment_instructions"
+    ],
+    "payment": [
+      "submit_manual_payment",
+      "submit_payment_proof",
+      "verify_payment",
+      "update_payment_status"
+    ],
+    "pickup": [
+      "pending",
+      "confirmed",
+      "processing",
+      "completed"
+    ],
+    "delivery": [
+      "pending",
+      "confirmed",
+      "processing",
+      "shipped",
+      "completed"
+    ],
+    "refund": [
+      "admin_review",
+      "record_refund",
+      "update_payment_status"
+    ]
+  },
+  "security": {
+    "customer_auth": false,
+    "rls_required": true,
+    "public_client": {
+      "publishable_key_only": true
+    },
+    "privileged_keys": {
+      "client_exposure": false
+    },
+    "local_storage": {
+      "contains": [
+        "guest_user_id",
+        "guest_profile",
+        "cart",
+        "orders_id_list"
+      ],
+      "trusted_for_authorization": false,
+      "sensitive_payment_data": false
+    },
+    "order_access": {
+      "route_identifier": "orders_id",
+      "separate_guest_token": false,
+      "server_authorization_required": true,
+      "rate_limit_required": true,
+      "privacy_limited_response": true
+    },
+    "payment_proof": {
+      "public_access": false,
+      "private_storage": true,
+      "server_validated_upload": true
+    },
+    "server_price_validation": true
+  },
+  "integrations": [],
+  "validation": {
+    "json_schema": "draft_2020_12",
+    "required": true
+  }
+}
