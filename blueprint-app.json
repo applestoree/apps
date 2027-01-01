@@ -1,0 +1,618 @@
+{
+  "appName": "Modern Mobile E-Commerce",
+  "version": "1.0.3",
+  "storageConfig": {
+    "driver": "localStorage",
+    "namespace": "ecom_app_v1",
+    "userPersistence": {
+      "enabled": true,
+      "keys": {
+        "session": "ecom_app_v1:user_session",
+        "profile": "ecom_app_v1:user_profile",
+        "addresses": "ecom_app_v1:addresses",
+        "cart": "ecom_app_v1:cart",
+        "wishlist": "ecom_app_v1:wishlist",
+        "orders": "ecom_app_v1:orders",
+        "vouchers": "ecom_app_v1:vouchers",
+        "searchHistory": "ecom_app_v1:search_history",
+        "recentViews": "ecom_app_v1:recent_views",
+        "notificationsRead": "ecom_app_v1:notifications_read",
+        "preferences": "ecom_app_v1:preferences"
+      },
+      "syncStrategy": "write-through-local",
+      "hydrationOnBoot": true,
+      "guestFallback": true
+    }
+  },
+  "layoutConfig": {
+    "maxWidth": "500px",
+    "safeArea": true,
+    "viewportZoom": false,
+    "appLayout": {
+      "display": "flex",
+      "flexDirection": "column",
+      "height": "100%",
+      "maxWidth": "500px",
+      "overflow": "hidden",
+      "position": "relative"
+    },
+    "mainContent": {
+      "flex": "1 1 0%",
+      "flexGrow": 1,
+      "minHeight": 0,
+      "overflowY": "auto",
+      "scrollable": true
+    },
+    "navigation": {
+      "appShell": {
+        "hasTopBar": true,
+        "bottomSlot": "BottomNavigation",
+        "position": "shrink-0"
+      },
+      "standalone": {
+        "hasTopBar": true,
+        "bottomSlot": "BottomAction",
+        "position": "shrink-0"
+      }
+    }
+  },
+  "pages": {
+    "appShell": [
+      {
+        "id": "home",
+        "name": "Home (Beranda)",
+        "route": "/",
+        "icon": "home",
+        "tabOrder": 1,
+        "layout": "AppLayout",
+        "mainContent": "scrollable",
+        "bottomSlot": "BottomNavigation",
+        "components": [
+          "HeaderSearch",
+          "PromoBannerSlider",
+          "QuickCategories",
+          "FlashSaleSection",
+          "ProductFeed"
+        ],
+        "requiresAuth": false,
+        "storageKeys": [
+          "ecom_app_v1:recent_views",
+          "ecom_app_v1:cart",
+          "ecom_app_v1:preferences"
+        ]
+      },
+      {
+        "id": "explore",
+        "name": "Explore / Kategori",
+        "route": "/explore",
+        "icon": "grid",
+        "tabOrder": 2,
+        "layout": "AppLayout",
+        "mainContent": "scrollable",
+        "bottomSlot": "BottomNavigation",
+        "components": [
+          "CategoryDirectory",
+          "TrendingCurations",
+          "ShortVideoFeed"
+        ],
+        "requiresAuth": false,
+        "storageKeys": [
+          "ecom_app_v1:recent_views",
+          "ecom_app_v1:preferences"
+        ]
+      },
+      {
+        "id": "notifications",
+        "name": "Feed / Notifikasi / Promo",
+        "route": "/notifications",
+        "icon": "bell",
+        "tabOrder": 3,
+        "layout": "AppLayout",
+        "mainContent": "scrollable",
+        "bottomSlot": "BottomNavigation",
+        "components": [
+          "OrderUpdates",
+          "InboxMessages",
+          "PromoVouchers",
+          "BrandFeed"
+        ],
+        "requiresAuth": true,
+        "storageKeys": [
+          "ecom_app_v1:notifications_read",
+          "ecom_app_v1:vouchers",
+          "ecom_app_v1:orders"
+        ]
+      },
+      {
+        "id": "wishlist",
+        "name": "Wishlist / Tersimpan",
+        "route": "/wishlist",
+        "icon": "heart",
+        "tabOrder": 4,
+        "layout": "AppLayout",
+        "mainContent": "scrollable",
+        "bottomSlot": "BottomNavigation",
+        "components": [
+          "SavedProductGrid",
+          "CollectionTabs"
+        ],
+        "requiresAuth": true,
+        "storageKeys": [
+          "ecom_app_v1:wishlist",
+          "ecom_app_v1:user_session"
+        ]
+      },
+      {
+        "id": "account",
+        "name": "Account / Profil",
+        "route": "/account",
+        "icon": "user",
+        "tabOrder": 5,
+        "layout": "AppLayout",
+        "mainContent": "scrollable",
+        "bottomSlot": "BottomNavigation",
+        "components": [
+          "UserProfileCard",
+          "OrderStatusSummary",
+          "WalletAndPoints",
+          "MenuList"
+        ],
+        "requiresAuth": true,
+        "storageKeys": [
+          "ecom_app_v1:user_session",
+          "ecom_app_v1:user_profile",
+          "ecom_app_v1:orders",
+          "ecom_app_v1:vouchers"
+        ]
+      }
+    ],
+    "standalone": [
+      {
+        "group": "onboarding_auth",
+        "label": "Onboarding & Autentikasi",
+        "routes": [
+          {
+            "id": "splash",
+            "name": "Splash Screen",
+            "route": "/splash",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:user_session",
+              "ecom_app_v1:preferences"
+            ]
+          },
+          {
+            "id": "onboarding",
+            "name": "Onboarding / Walkthrough",
+            "route": "/onboarding",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:preferences"
+            ]
+          },
+          {
+            "id": "login",
+            "name": "Login",
+            "route": "/auth/login",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:user_session",
+              "ecom_app_v1:user_profile"
+            ]
+          },
+          {
+            "id": "register",
+            "name": "Register",
+            "route": "/auth/register",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:user_session",
+              "ecom_app_v1:user_profile"
+            ]
+          },
+          {
+            "id": "otp_verification",
+            "name": "OTP / Verifikasi",
+            "route": "/auth/otp",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:user_session"
+            ]
+          },
+          {
+            "id": "reset_password",
+            "name": "Lupa Password / Reset Password",
+            "route": "/auth/reset-password",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:user_profile"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "search_discovery",
+        "label": "Pencarian & Penemuan Produk",
+        "routes": [
+          {
+            "id": "search",
+            "name": "Search Page",
+            "route": "/search",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:search_history"
+            ]
+          },
+          {
+            "id": "search_results",
+            "name": "Search Results & Filter",
+            "route": "/search/results",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:search_history",
+              "ecom_app_v1:preferences"
+            ],
+            "modals": [
+              "FilterBottomSheet",
+              "SortBottomSheet"
+            ]
+          },
+          {
+            "id": "product_detail",
+            "name": "Product Detail Page (PDP)",
+            "route": "/products/:id",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": [
+                "AddToCart",
+                "BuyNow"
+              ]
+            },
+            "storageKeys": [
+              "ecom_app_v1:recent_views",
+              "ecom_app_v1:cart",
+              "ecom_app_v1:wishlist"
+            ],
+            "modals": [
+              "VariantSelectorSheet",
+              "ShippingInfoSheet"
+            ]
+          },
+          {
+            "id": "product_reviews",
+            "name": "Product Reviews (Semua Ulasan)",
+            "route": "/products/:id/reviews",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:user_session"
+            ]
+          },
+          {
+            "id": "store_page",
+            "name": "Store / Brand Page",
+            "route": "/stores/:slug",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:wishlist",
+              "ecom_app_v1:preferences"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "transaction_checkout",
+        "label": "Transaksi & Pembayaran",
+        "routes": [
+          {
+            "id": "cart",
+            "name": "Cart (Keranjang Belanja)",
+            "route": "/cart",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": [
+                "Checkout"
+              ]
+            },
+            "storageKeys": [
+              "ecom_app_v1:cart",
+              "ecom_app_v1:vouchers"
+            ]
+          },
+          {
+            "id": "checkout",
+            "name": "Checkout",
+            "route": "/checkout",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": [
+                "PayNow"
+              ]
+            },
+            "storageKeys": [
+              "ecom_app_v1:cart",
+              "ecom_app_v1:addresses",
+              "ecom_app_v1:vouchers",
+              "ecom_app_v1:orders"
+            ],
+            "modals": [
+              "CourierSelectorSheet",
+              "VoucherSelectorSheet"
+            ]
+          },
+          {
+            "id": "payment_methods",
+            "name": "Payment Method Selection",
+            "route": "/checkout/payment-methods",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:preferences"
+            ]
+          },
+          {
+            "id": "payment_instruction",
+            "name": "Payment Instruction / Gateway",
+            "route": "/payment/:orderId",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": [
+                "CheckPaymentStatus"
+              ]
+            },
+            "storageKeys": [
+              "ecom_app_v1:orders"
+            ]
+          },
+          {
+            "id": "order_status",
+            "name": "Order Success / Status",
+            "route": "/payment/:orderId/status",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:orders",
+              "ecom_app_v1:cart"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "post_purchase",
+        "label": "Pasca-Pembelian",
+        "routes": [
+          {
+            "id": "order_list",
+            "name": "Order List (Daftar Pesanan)",
+            "route": "/orders",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:orders"
+            ]
+          },
+          {
+            "id": "order_detail",
+            "name": "Order Detail & Tracking",
+            "route": "/orders/:orderId",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": []
+            },
+            "storageKeys": [
+              "ecom_app_v1:orders"
+            ]
+          },
+          {
+            "id": "review_form",
+            "name": "Review Form",
+            "route": "/orders/:orderId/review",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": [
+                "SubmitReview"
+              ]
+            },
+            "storageKeys": [
+              "ecom_app_v1:orders",
+              "ecom_app_v1:user_profile"
+            ]
+          },
+          {
+            "id": "return_refund",
+            "name": "Return / Refund Request",
+            "route": "/orders/:orderId/refund",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": [
+                "SubmitRequest"
+              ]
+            },
+            "storageKeys": [
+              "ecom_app_v1:orders"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "account_settings",
+        "label": "Akun, Komunikasi & Pengaturan",
+        "routes": [
+          {
+            "id": "chat",
+            "name": "Chat / Live Support",
+            "route": "/chat/:roomId?",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": []
+            },
+            "storageKeys": [
+              "ecom_app_v1:user_session"
+            ]
+          },
+          {
+            "id": "edit_profile",
+            "name": "Edit Profile",
+            "route": "/account/profile",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": [
+                "SaveProfile"
+              ]
+            },
+            "storageKeys": [
+              "ecom_app_v1:user_profile"
+            ]
+          },
+          {
+            "id": "address_book",
+            "name": "Address Book (Daftar Alamat)",
+            "route": "/account/addresses",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": true,
+            "bottomAction": {
+              "component": "BottomAction",
+              "actions": [
+                "AddAddress"
+              ]
+            },
+            "storageKeys": [
+              "ecom_app_v1:addresses"
+            ]
+          },
+          {
+            "id": "voucher_wallet",
+            "name": "Voucher / Wallet Center",
+            "route": "/account/wallet",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:vouchers",
+              "ecom_app_v1:user_profile"
+            ]
+          },
+          {
+            "id": "settings",
+            "name": "Settings (Pengaturan)",
+            "route": "/account/settings",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": true,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:preferences",
+              "ecom_app_v1:user_session"
+            ]
+          },
+          {
+            "id": "help_legal",
+            "name": "Help Center / FAQ & Legal",
+            "route": "/help",
+            "layout": "AppLayout",
+            "mainContent": "scrollable",
+            "requiresAuth": false,
+            "hasBottomAction": false,
+            "storageKeys": [
+              "ecom_app_v1:preferences"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "globalOverlays": {
+    "bottomSheets": [
+      "VariantSelectorSheet",
+      "FilterBottomSheet",
+      "SortBottomSheet",
+      "CourierSelectorSheet",
+      "VoucherSelectorSheet",
+      "ShippingInfoSheet"
+    ],
+    "dialogs": [
+      "AuthRequiredDialog",
+      "LogoutConfirmDialog",
+      "DeleteAddressDialog"
+    ],
+    "toasts": [
+      "AddedToCartToast",
+      "WishlistUpdatedToast",
+      "LinkCopiedToast"
+    ]
+  }
+}
