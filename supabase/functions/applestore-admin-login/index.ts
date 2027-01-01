@@ -47,7 +47,6 @@ Deno.serve(async (req) => {
 
   const valid = await constantTimeEqual(pin, configuredPin);
   if (!valid) {
-    await db.rpc("as_admin_record_login_failure", { p_source_hash: sourceHash });
     return response({ error: "Invalid credentials" }, 401);
   }
 
