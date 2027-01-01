@@ -20,7 +20,8 @@ No DDL, DML, migration, bucket, policy, secret, function deployment, or producti
 | Project | `apple-trx`, `kvqukqlyzhokwmkyntad` |
 | Status | `ACTIVE_HEALTHY` |
 | PostgreSQL | 17.12 |
-| Migration history | 84 recorded migrations |
+| Project migration history | 37 applied migrations |
+| Storage internal migration history | 84 records |
 | `public.trx_products` | 199 rows, 71 distinct `item_group_id` groups |
 | `public.trx_orders` | Exists; 0 rows at audit time |
 | Related commerce tables | `trx_order_events`, `trx_order_rate_limits` exist |
@@ -50,7 +51,7 @@ Existing `trx_orders` stores legacy TRX order fields such as `order_id`, `pickup
 
 ### DB-03 — Existing commerce Edge Function contract mismatch
 
-- `trx-products` is a public GET endpoint (`verify_jwt=false)) backed by service-role access. It returns grouped feed products and variant objects. It has no explicit storefront publication filter.
+- `trx-products` is a public GET endpoint (`verify_jwt=false`) backed by service-role access. It returns grouped feed products and variant objects. It has no explicit storefront publication filter.
 - `trx-orders` supports legacy order operations and private lookup based on authenticated customer context or an order access token.
 - `create-trx-order` accepts legacy shipping methods (`pickup`, `dhl`, `poslaju`) and payment methods (`bank`, `ewallet`, `card`, `cod`), unlike v0.4.0 (`pickup`/`delivery`; `cash`/`bank_transfer`/`duitnow_qr`).
 
@@ -111,7 +112,7 @@ This is a proposal for code/migration review, not an instruction to deploy.
 
 ## 5. Validation performed
 
-- Read project metadata, table definitions, migration history, Storage buckets, relevant RLS policies and ACLs.
+- Read project metadata, table definitions, project and Storage migration histories, Storage buckets, relevant RLS policies and ACLs.
 - Inspected current commerce Edge Function contracts and selected database routine security metadata.
 - Confirmed the product and order table presence/counts.
 - No write operation was issued to the target project.
