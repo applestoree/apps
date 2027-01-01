@@ -9,7 +9,7 @@
 
 ## Rate-limit policy
 
-Five failed attempts in a rolling 15-minute window trigger a 15-minute lockout for the source key. The SQL upserts serialize updates per source key. The source key is SHA-256 hashed with the configured PIN as an additional secret input; the raw IP is not persisted. The function prefers platform-provided `cf-connecting-ip` or `x-real-ip`, with `x-forwarded-for` fallback. Confirm the trusted proxy header for the target deployment before production use; do not assume arbitrary forwarded headers are trustworthy.
+Each login request atomically reserves an attempt before PIN comparison. Five attempts in a 15-minute window trigger a 15-minute lockout for the source key. The SQL upsert serializes updates per source key, including concurrent requests. The source key is SHA-256 hashed with the configured PIN as an additional secret input; the raw IP is not persisted. The function prefers platform-provided `cf-connecting-ip` or `x-real-ip`, with `x-forwarded-for` fallback. Confirm the trusted proxy header for the target deployment before production use; do not assume arbitrary forwarded headers are trustworthy.
 
 ## Required deployment configuration (not performed)
 
